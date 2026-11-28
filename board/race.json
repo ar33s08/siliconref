@@ -1,28 +1,40 @@
 {
-  "suite_sha256": "aaaaaaaaaaaaaaaa",
+  "suite_sha256": "d4af2e7037fa8adf",
   "rows": [
     {
-      "arm": "a",
+      "arm": "knapcio-dflash2",
       "verdict": "PASS",
-      "S1 prose": 50,
-      "S2 code": 60,
-      "S3 math": 40,
-      "L1 32K": 60,
-      "L2 128K": null,
-      "c4 agg": 150,
-      "c8 agg": null,
+      "S1 prose": 75.05,
+      "S2 code": 127.75,
+      "S3 math": 97.31,
+      "L1 32K": 61.965,
+      "L2 128K": 48.88,
+      "c4 agg": 57.54,
+      "c8 agg": 52.52,
       "needle": true
     },
     {
-      "arm": "b",
+      "arm": "knapcio-dspark",
       "verdict": "PASS",
-      "S1 prose": 55,
-      "S2 code": 58,
-      "S3 math": 45,
-      "L1 32K": 70,
-      "L2 128K": null,
-      "c4 agg": 160,
-      "c8 agg": null,
+      "S1 prose": 64.47,
+      "S2 code": 112.07,
+      "S3 math": 91.05,
+      "L1 32K": 64.58500000000001,
+      "L2 128K": 51.11,
+      "c4 agg": 49.14,
+      "c8 agg": 42.62,
+      "needle": true
+    },
+    {
+      "arm": "sxuff-vllm",
+      "verdict": "FAIL",
+      "S1 prose": 43.76,
+      "S2 code": 89.95,
+      "S3 math": 76.62,
+      "L1 32K": 48.405,
+      "L2 128K": 41.11,
+      "c4 agg": 42.8,
+      "c8 agg": 35.03,
       "needle": true
     }
   ]
