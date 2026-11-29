@@ -25,6 +25,7 @@ import hashlib
 import json
 import statistics
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,7 +34,7 @@ sys.path.insert(0, str(ROOT / "harness"))
 import receipts as rc  # noqa: E402
 from probe import stream_one, bimodal_flag, env_attestation  # noqa: E402
 
-SUITE_VERSION = "gauntlet-suite-v1"
+SUITE_VERSION = "gauntlet-suite-v2"  # v2: wall-clock aggregate (was harmonic-sum => per-stream), per knapcio#2
 LONGTEXT = ROOT / "gauntlet" / "longtext.txt"
 
 S1 = ("Write a vivid 250-word description of a fishing harbor at dawn: "
@@ -112,12 +113,17 @@ def run_arm(label: str, url: str, model: str, thinking: str, quick: bool) -> dic
         if quick and c == 8:
             continue
         jobs = [(S1 if i % 2 else S2, 300 if i % 2 else 600) for i in range(c)]
+        def _run(p: str, mt: int) -> tuple:
+            t0 = time.monotonic()
+            r = timed(url, model, p, mt, thinking)
+            return r, t0, time.monotonic()
         with cf.ThreadPoolExecutor(max_workers=c) as ex:
-            futs = [ex.submit(timed, url, model, p, mt, thinking) for p, mt in jobs]
-            rows = [f.result() for f in futs]
+            futs = [ex.submit(_run, p, mt) for p, mt in jobs]
+            results = [f.result() for f in futs]
+        rows = [r for r, _, _ in results]
+        wall = max(e for _, _, e in results) - min(s for _, s, _ in results)
         checks[f"agg_c{c}"] = {
-            "aggregate_tps": round(sum(r["tokens"] for r in rows) /
-                                   sum(r["tokens"] / max(r["decode_tps"], 0.1) for r in rows), 2),
+            "aggregate_tps": round(sum(r["tokens"] for r in rows) / max(wall, 0.1), 2),
             "per_stream_median_tps": statistics.median([r["decode_tps"] for r in rows])}
 
     return {"kind": "siliconref-gauntlet-v1", "suite_version": SUITE_VERSION,
