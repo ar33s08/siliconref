@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "harness"))
 import receipts as rc  # noqa: E402
 from probe import stream_one, bimodal_flag, env_attestation  # noqa: E402
+from clockgate import clock_gate  # noqa: E402
 
 SUITE_VERSION = "gauntlet-suite-v2"  # v2: wall-clock aggregate (was harmonic-sum => per-stream), per knapcio#2
 LONGTEXT = ROOT / "gauntlet" / "longtext.txt"
@@ -66,6 +67,17 @@ def suite_sha() -> str:
 
 
 def run_arm(label: str, url: str, model: str, thinking: str, quick: bool) -> dict:
+    # gate: a latched GB10 reports healthy clocks at idle and 45%-of-speed
+    # numbers that look honest — refuse to measure on a suspect node
+    gate = clock_gate()
+    if gate["verdict"] == "LATCHED":
+        return {"kind": "siliconref-gauntlet-v1", "suite_version": SUITE_VERSION,
+                "suite_sha256": suite_sha(), "arm": label, "base_url": url,
+                "model": model, "sampling": "default (thinking=%s)" % thinking,
+                "runner": env_attestation(), "checks": {}, "failures": ["clock_latched"],
+                "clock_gate": gate, "verdict": "FAIL",
+                "run_ts": datetime.now(timezone.utc).isoformat()}
+
     # fail fast: a live completion or we do not measure garbage
     probe = stream_one(url, model, "Reply with exactly: ready", 8, None, "off")
     if probe["tokens"] < 1:
@@ -130,6 +142,7 @@ def run_arm(label: str, url: str, model: str, thinking: str, quick: bool) -> dic
             "suite_sha256": suite_sha(), "arm": label, "base_url": url,
             "model": model, "sampling": "default (thinking=%s)" % thinking,
             "runner": env_attestation(), "checks": checks, "failures": failures,
+            "clock_gate": gate,
             "verdict": "PASS" if not failures else "FAIL",
             "run_ts": datetime.now(timezone.utc).isoformat()}
 
