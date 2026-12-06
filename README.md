@@ -27,4 +27,10 @@ stack and a unimodal one).
 - Same referee discipline as [crossfire](https://github.com/ar33s08/crossfire),
   same streaming-bench lineage as decodeproof.
 
+Every measurement passes a **clock gate** first: a GB10 can silently latch at
+~611 MHz (kernel RTC write — see @christopherowen's spark-ds41f finding) and
+report healthy clocks while running at 45% speed. siliconref refuses to
+measure a node clocked under 1500 MHz at load, and embeds the GPU clock
+samples in every receipt as counter-evidence.
+
 MIT licensed. Contributions = new cells + PR'd receipts, not opinions.
